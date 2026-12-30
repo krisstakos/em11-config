@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=EM11 Config
+Comment=Buttons, DPI and macros for the ProtoArc EM11 Pro mouse
+Exec=em11-config
+Icon=input-mouse
+Categories=Settings;HardwareSettings;
+Keywords=mouse;protoarc;dpi;macro;

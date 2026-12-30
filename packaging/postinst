@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    if command -v py3compile >/dev/null; then
+        py3compile -p em11-config || true
+    fi
+    # Apply the udev rule to a mouse that is already plugged in.
+    if [ -d /run/udev ]; then
+        udevadm control --reload || true
+        udevadm trigger --subsystem-match=hidraw --action=add || true
+    fi
+fi

@@ -1,28 +1,25 @@
 #!/bin/sh
-# For the current user: adds EM11 Config to the app launcher and to ~/.local/bin, and starts
-# the battery tray icon at every login.
+# For the current user: adds EM11 Config and its battery tray icon to the app launcher and to
+# ~/.local/bin, and starts the tray icon at every login. "./install.sh --uninstall" undoes it.
+# On Ubuntu, Debian and Pop!_OS, the .deb package does all of this and the mouse permission too.
 set -e
 here="$(dirname "$(readlink -f "$0")")"
-mkdir -p ~/.local/bin ~/.local/share/applications ~/.config/autostart
-ln -sf "$here/em11-config" ~/.local/bin/em11-config
-cat > ~/.local/share/applications/io.github.em11config.desktop <<EOF
-[Desktop Entry]
-Type=Application
-Name=EM11 Config
-Comment=Buttons, DPI and macros for the ProtoArc EM11 Pro mouse
-Exec="$here/em11-config"
-Icon=input-mouse
-Categories=Settings;HardwareSettings;
-Keywords=mouse;protoarc;dpi;macro;
-EOF
-cat > ~/.config/autostart/em11-tray.desktop <<EOF
-[Desktop Entry]
-Type=Application
-Name=EM11 battery
-Comment=Battery level of the ProtoArc EM11 Pro in the tray
-Exec="$here/em11-tray"
-Icon=input-mouse
-StartupNotify=false
-Terminal=false
-EOF
-echo "Installed. If the app says it needs permission, run: sudo $here/install-udev.sh"
+bin=~/.local/bin apps=~/.local/share/applications autostart=~/.config/autostart
+
+if [ "$1" = --uninstall ]; then
+    rm -f "$bin/em11-config" "$bin/em11-tray" "$autostart/em11-tray.desktop" \
+        "$apps/io.github.em11config.desktop" "$apps/em11-tray.desktop"
+    echo "Uninstalled. To also remove the mouse permission, run:"
+    echo "sudo rm -f /etc/udev/rules.d/60-protoarc-em11.rules"
+    exit
+fi
+
+mkdir -p "$bin" "$apps" "$autostart"
+for name in em11-config em11-tray; do
+    ln -sf "$here/$name" "$bin/$name"
+done
+for file in io.github.em11config em11-tray; do
+    sed "s|^Exec=\(.*\)|Exec=\"$here/\1\"|" "$here/packaging/$file.desktop" > "$apps/$file.desktop"
+done
+cp "$apps/em11-tray.desktop" "$autostart/"
+echo "Installed. If the app says it needs permission, run: sudo '$here/install-udev.sh'"

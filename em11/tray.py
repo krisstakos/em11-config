@@ -3,6 +3,7 @@
 Runs as its own program, em11-tray: tray icons need GTK 3, and the settings window is GTK 4.
 """
 import argparse
+import fcntl
 import json
 import math
 import os
@@ -21,6 +22,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("AyatanaAppIndicator3", "0.1")
 from gi.repository import AyatanaAppIndicator3 as Indicator, Gio, GLib, Gtk  # noqa: E402
 
+from . import __version__  # noqa: E402
 from .protocol import CMD_BATTERY, CMD_ONLINE, REPORT_ID, checksum, find_nodes  # noqa: E402
 
 CONFIG_APP = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "em11-config")
@@ -40,8 +42,9 @@ TREND_SECONDS = 1800  # how far back to compare voltages
 CHARGE_RISE_MV, UNPLUG_DROP_MV = 20, 15  # the cable makes about 40 mV difference
 HOLD_SECONDS = 10  # charging has spikes of 80 mV; a voltage counts once held this long
 STEP_MV, CONFIRM_SECONDS = 10, 1.5  # a bigger change must still be there after this long
-STATE_FILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir(),
-                          "mouse-battery-state.json")
+RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
+STATE_FILE = os.path.join(RUNTIME_DIR, "mouse-battery-state.json")
+LOCK_FILE = os.path.join(RUNTIME_DIR, "mouse-battery.lock")
 
 
 class Unavailable(Exception):
@@ -502,7 +505,15 @@ def main():
     parser = argparse.ArgumentParser(prog="em11-tray", description="Tray icon for the EM11 Pro's battery level.")
     parser.add_argument("--demo", type=int, metavar="PERCENT", choices=range(101),
                         help="show this level instead of reading the mouse")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args()
+    if args.demo is None:
+        # Held until the program ends or starts itself afresh, so there is only ever one icon.
+        lock = open(LOCK_FILE, "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit("The tray icon is already running")
     with tempfile.TemporaryDirectory(prefix="mouse-battery-",
                                      dir=os.environ.get("XDG_RUNTIME_DIR")) as icon_dir:
         tray = Tray(icon_dir, args.demo)

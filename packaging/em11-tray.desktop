@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=EM11 battery
+Comment=Battery level of the ProtoArc EM11 Pro in the tray
+Exec=em11-tray
+Icon=input-mouse
+Categories=Settings;HardwareSettings;
+Keywords=mouse;protoarc;battery;tray;
+StartupNotify=false
+Terminal=false

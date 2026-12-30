@@ -9,6 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
+from . import __version__  # noqa: E402
 from .dialogs import ActionPage  # noqa: E402
 from .picture import Dot  # noqa: E402
 from .protocol import (DPI_MAX, DPI_MIN, MAX_DEBOUNCE, MAX_STAGES, SAFE_DEBOUNCE,  # noqa: E402
@@ -19,7 +20,7 @@ from .worker import (ASLEEP, FAILED, NO_MOUSE, NO_PERMISSION, READY, Worker,  # 
                      backup_name)
 
 APP_ID = "io.github.em11config"
-PROJECT = Path(__file__).resolve().parent.parent
+UDEV_SCRIPT = Path(__file__).resolve().parent.parent / "install-udev.sh"  # not in the .deb
 PERF_TIMES = [(1, "10 seconds"), (6, "1 minute"), (30, "5 minutes"), (90, "15 minutes"),
               (180, "30 minutes")]
 SETTLE_MS = 500  # wait for a spin button to settle before writing to flash
@@ -37,7 +38,8 @@ STATUS_PAGES = {
                "Plug in the USB receiver or cable, or connect the mouse over Bluetooth."),
     NO_PERMISSION: ("dialog-password-symbolic", "Permission needed",
                     "The mouse is connected, but your user may not configure it yet. "
-                    "Run this once in a terminal:"),
+                    + ("Run this once in a terminal:" if UDEV_SCRIPT.exists() else
+                       "Unplug the receiver or cable and plug it back in.")),
     ASLEEP: ("weather-clear-night-symbolic", "The mouse is asleep",
              "Move it or click a button to wake it up."),
     FAILED: ("dialog-warning-symbolic", "Could not talk to the mouse", ""),
@@ -65,7 +67,7 @@ class Window(Adw.ApplicationWindow):
 
         self.status = Adw.StatusPage()
         self.command = Gtk.Button(halign=Gtk.Align.CENTER, tooltip_text="Copy",
-                                  label=f"sudo '{PROJECT}/install-udev.sh'")
+                                  label=f"sudo '{UDEV_SCRIPT}'")
         self.command.get_child().set_wrap(True)
         self.command.get_child().set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.command.connect("clicked", self._copy_command)
@@ -346,7 +348,7 @@ class Window(Adw.ApplicationWindow):
         self.status.set_icon_name(icon)
         self.status.set_title(title)
         self.status.set_description(GLib.markup_escape_text(detail or text))
-        self.command.set_visible(status == NO_PERMISSION)
+        self.command.set_visible(status == NO_PERMISSION and UDEV_SCRIPT.exists())
         self._show_battery(None)
         self._enable_menu(False)
         self.stack.set_visible_child_name("status")
@@ -539,6 +541,7 @@ class App(Adw.Application):
 def main():
     parser = argparse.ArgumentParser(prog="em11-config",
                                      description="Configure a ProtoArc EM11 Pro mouse")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--demo", action="store_true", help="use a simulated mouse")
     parser.add_argument("--no-3d", action="store_true", help="show a flat drawing of the mouse")
     parser.add_argument("--page", choices=PAGES, help="open on this page")

@@ -21,33 +21,48 @@ Changes are stored in the mouse itself, so they keep working on other computers 
 
 ## Install
 
-Needs Python 3, GTK 4 and libadwaita 1.5 or newer. Made on Pop!_OS 24.04 with COSMIC.
+**Ubuntu 24.04, Pop!_OS 24.04, Debian 13 and newer:**
 
-    sudo apt install python3-gi python3-gi-cairo gir1.2-adw-1 gir1.2-ayatanaappindicator3-0.1    # Ubuntu 24.04, Pop!_OS
+    cd /tmp
+    wget https://github.com/krisstakos/em11-config/releases/latest/download/em11-config.deb
+    sudo apt install ./em11-config.deb
+
+That is everything: **EM11 Config** is in the app launcher, your user may talk to the mouse, and the tray icon starts at every login.
+To see the icon without logging out, open **EM11 battery** from the launcher. On GNOME it needs the AppIndicator extension, which Ubuntu already has.
+
+Run the same commands again to update. `sudo apt purge em11-config` uninstalls it.
+
+<details>
+<summary><b>Fedora, Arch and others</b></summary>
+
+Needs Python 3.10, GTK 4, GTK 3 (for the tray icon) and libadwaita 1.5 or newer.
+
+    sudo dnf install git python3-gobject python3-cairo gtk3 gtk4 libadwaita libayatana-appindicator-gtk3 libepoxy    # Fedora
+    sudo pacman -S --needed git python-gobject python-cairo gtk3 gtk4 libadwaita libayatana-appindicator libepoxy    # Arch
+
     git clone https://github.com/krisstakos/em11-config.git
     cd em11-config
     sudo ./install-udev.sh    # once: lets your user talk to the mouse
-    ./install.sh              # adds the app to the launcher and the tray icon to every login
+    ./install.sh              # adds both to the launcher and the tray icon to every login
 
-Keep the folder: the launcher entries point into it. The tray icon shows up at the next login, or start it now with `./em11-tray`.
-On GNOME it needs the AppIndicator extension, which Ubuntu already has.
+Keep the folder: the launcher entries point into it. To update, run `git pull` in it.
+To uninstall, run `./install.sh --uninstall` and `sudo rm /etc/udev/rules.d/60-protoarc-em11.rules`, then delete the folder.
 
-No mouse at hand? `./em11-config --demo` runs with a simulated one.
+</details>
+
+No mouse at hand? `em11-config --demo` runs with a simulated one.
 
 | Option | |
 |---|---|
 | `--demo` | Use a simulated mouse |
 | `--page pointer` | Open on a page: `buttons`, `pointer` or `advanced` |
 | `--no-3d` | Show a flat drawing instead of the 3D model. Automatic without OpenGL |
-
-To uninstall, delete the folder and these files:
-
-    rm ~/.local/bin/em11-config ~/.local/share/applications/io.github.em11config.desktop ~/.config/autostart/em11-tray.desktop
-    sudo rm /etc/udev/rules.d/60-protoarc-em11.rules
+| `--version` | Show the version |
 
 ## What is tested
 
-This is a young project, tested on one mouse: an EM11 Pro on its 2.4 GHz receiver, with firmware 1.26.
+This is a young project, tested on one mouse: an EM11 Pro on its 2.4 GHz receiver, with firmware 1.26, on Pop!_OS 24.04 with COSMIC.
+On Ubuntu, Debian, Fedora and Arch, installing it was tested, but not with a mouse.
 
 | | |
 |---|---|
@@ -95,6 +110,7 @@ format and the map are described at the top of [`em11/protocol.py`](em11/protoco
 | `em11/tray.py` | The tray icon, a program of its own because tray icons need GTK 3 |
 | `em11/simulator.py` | The simulated mouse for `--demo` and the tests |
 | `tools/build_model.py` | Generates the 3D model. Needs numpy, scipy and Pillow; the app does not |
+| `packaging/build-deb.sh` | Builds the `.deb` package |
 
 Run the tests with `python3 -m unittest`. They don't need a mouse.
 

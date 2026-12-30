@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if command -v py3clean >/dev/null; then
+    py3clean -p em11-config || true
+else
+    rm -rf /usr/share/em11-config/em11/__pycache__
+fi
