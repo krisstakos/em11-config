@@ -19,6 +19,8 @@ without opening Chrome: it does the job of ProtoArc's web page, works offline, a
 
 Changes are stored in the mouse itself, so they keep working on other computers and without this app.
 
+The [wiki](https://github.com/krisstakos/em11-config/wiki) explains every setting and helps when something doesn't work.
+
 ## Install
 
 **Ubuntu 24.04, Pop!_OS 24.04, Debian 13 and newer:**
